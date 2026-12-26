@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ração do cocho</title>
+<meta name="claude:search" content="Calculadora de ração para gado de corte em confinamento. A pessoa informa número de animais e peso, define o percentual de cada alimento ou pede uma sugestão, e vê os quilos de milho, farelo de soja, farelo de algodão e núcleo por animal, por trato e para o lote, com custo e lista de compras do mês. Visual de cocho com camadas de ração sobre terra vermelha. Também: dieta total, trato, engorda, TMR calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Calculadora de ração para gado de corte no cocho: quilos por animal, por trato e para o lote, com custo e lista de compras.">
+<meta property="og:title" content="Ração do cocho">
+<meta property="og:description" content="Quanto pôr no cocho hoje: quilos por animal, por trato e para o lote, com custo e lista de compras.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guilupino.github.io/racao-do-cocho/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Terra vermelha de curral, amarelo de milho, branco de nelore. O cocho cheio é a figura e também o resultado. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b110c);--ink:light-dark(#2a140b,#f7ece4);--mut:light-dark(#6b5146,#c9b1a4);--soft:light-dark(#f6ebe4,#2a1a13);--line:light-dark(#dcc6ba,#4b342a);--terra:light-dark(#97371a,#6d2711);--link:light-dark(#97371a,#f5be1e);--milho:#f5be1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rokkitt,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,42px)}h3{font-size:24px}p{margin:0;max-width:66ch}
+.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1160px;margin:auto}.soft{background:var(--soft)}
+.sub{color:var(--mut);margin-top:8px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+input[type=text],select{height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-weight:600}
+:focus-visible{outline:3px solid var(--milho);outline-offset:2px}
+label,.lab{display:block;font-weight:600;font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}h2+.seg{margin-top:16px}
+.seg button,.btn{min-height:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--terra);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(38px,6vw,52px)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.step{display:flex;margin-top:6px;border-radius:12px;overflow:hidden;background:#fff;color:#2a140b}
+.step button{flex:none;width:46px;border:0;background:var(--milho);color:#2a140b;font-size:26px;font-weight:700;line-height:1}
+.step input{flex:1;height:56px;border:0;border-radius:0;background:#fff;color:#2a140b;text-align:center;font-size:23px;font-weight:700;padding:0 2px}
+.hero .hint{font-size:15px;color:#fbe3d8;margin-top:8px}
+.hero .un{background:none;border:0;padding:10px 0;color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:15px}
+.big{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px 18px;margin:20px 0 0;padding-top:18px;border-top:2px solid #ffffff4d}
+.big div{display:flex;flex-direction:column}.big dt{font-size:15px;color:#fbe3d8}
+.big dd{margin:0;font:800 clamp(30px,5.4vw,46px)/1 Rokkitt,Georgia,serif;color:var(--milho);white-space:nowrap}.big small{font:600 16px Figtree,sans-serif;color:#fff}
+.boi{display:block;width:min(56%,270px);margin:0 auto -34px}
+.cocho{position:relative;background:#b9aca2;padding:0 14px 14px;border-radius:8px 8px 54px 54px;border-top:12px solid #d6cbc3;box-shadow:inset 0 -12px 0 #93857b}
+.cam{border-radius:0 0 42px 42px;overflow:hidden;background:#6f625a;padding-top:8px}
+.cam div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 24px;min-height:42px;transition:height .25s;color:#2a140b;font-weight:600}
+.cam b{font:800 25px/1 Rokkitt,Georgia,serif;white-space:nowrap}
+.pes{display:flex;justify-content:space-between;padding:0 16%}.pes i{width:34px;height:22px;background:#93857b}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.boi{width:52%;margin-bottom:-18px}.big{align-items:end}}
+</style>
+<header class="band hero"><div class="in">
+  <div>
+    <h1>Quanto pôr no cocho hoje</h1>
+    <div class="steps">
+      <div><label for="n">Animais no lote</label><div class="step"><button data-st="n" data-d="-1" aria-label="Menos um animal">-</button><input type="text" inputmode="numeric" id="n"><button data-st="n" data-d="1" aria-label="Mais um animal">+</button></div></div>
+      <div><label for="peso">Peso médio (<span id="pun">@</span>)</label><div class="step"><button data-st="peso" data-d="-1" aria-label="Diminuir peso">-</button><input type="text" inputmode="decimal" id="peso"><button data-st="peso" data-d="1" aria-label="Aumentar peso">+</button></div></div>
+    </div>
+    <p class="hint"><span id="conv"></span></p>
+    <button class="un" id="un"></button>
+    <dl class="big num">
+      <div><dt>Cada animal, por dia</dt><dd id="r1"></dd></div>
+      <div><dt>O lote, por dia</dt><dd id="r2"></dd></div>
+      <div><dt id="r3t">Cada trato</dt><dd id="r3"></dd></div>
+    </dl>
+  </div>
+  <div>
+    <svg class="boi" viewBox="0 0 300 250" role="img" aria-label="Nelore comendo no cocho">
+      <path d="M62 250Q58 120 104 78Q150 20 196 78Q242 120 238 250Z" fill="#d9d3cd"/>
+      <path d="M196 78Q242 120 238 250H190Q214 150 176 60Z" fill="#bfb6ae"/>
+      <path d="M112 74Q84 62 78 28Q98 44 126 56Z" fill="#4b413c"/><path d="M188 74Q216 62 222 28Q202 44 174 56Z" fill="#372e2a"/>
+      <path d="M110 86Q60 84 26 132Q18 156 34 160Q78 148 114 112Z" fill="#efebe6"/><path d="M104 98Q66 102 38 140Q74 130 108 112Z" fill="#cfa598"/>
+      <path d="M190 86Q240 84 274 132Q282 156 266 160Q222 148 186 112Z" fill="#d9d3cd"/><path d="M196 98Q234 102 262 140Q226 130 192 112Z" fill="#b98c7f"/>
+      <path d="M108 72Q150 40 192 72Q202 118 184 168Q182 206 176 226Q150 244 124 226Q118 206 116 168Q98 118 108 72Z" fill="#fbf9f6"/>
+      <path d="M150 54Q174 56 192 72Q202 118 184 168Q182 206 176 226Q164 236 150 237Q170 150 150 54Z" fill="#e6e0da"/>
+      <path d="M118 196Q150 178 182 196Q184 222 174 230Q150 246 126 230Q116 222 118 196Z" fill="#4a403c"/>
+      <ellipse cx="134" cy="209" rx="7" ry="5" fill="#1f1815"/><ellipse cx="166" cy="209" rx="7" ry="5" fill="#1f1815"/>
+      <path d="M109 122Q120 110 132 124Q121 134 109 122ZM191 122Q180 110 168 124Q179 134 191 122Z" fill="#241b17"/>
+      <circle cx="122" cy="120" r="2" fill="#fff"/><circle cx="180" cy="120" r="2" fill="#fff"/>
+    </svg>
+    <div class="cocho"><div class="cam num" id="cam"></div></div><div class="pes"><i></i><i></i></div>
+  </div>
+</div></header>
+
+<style>
+#avisos{display:grid;gap:10px;margin-top:0}
+#avisos p{max-width:none;padding:14px 18px;border-radius:10px;background:var(--milho);color:#2a140b}
+.avb{padding-block:0 32px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:24px}
+.rows{display:grid;margin-top:10px}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) 104px 70px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row i{height:36px;border-radius:4px;border:1px solid #0003}.row span{white-space:nowrap;text-align:right;font-weight:700}
+.row label button{display:block;border:0;background:none;padding:4px 0;font-size:15px;color:var(--link);text-decoration:underline}
+.row input[type=range]{grid-column:1/-1;height:34px;margin-top:-4px}
+.soma{padding-top:14px}.soma div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.soma b{font:800 30px/1 Rokkitt,Georgia,serif}.soma p{font-size:16px;margin-top:6px}.soma .btn{margin:10px 0 4px}
+.soma.fora{background:var(--milho);color:#2a140b;border-radius:10px;padding:14px 16px;margin-top:12px}.soma.fora .btn{background:#fff;color:#2a140b;border-color:#2a140b}
+.uni{position:relative}.uni input{padding-right:42px;text-align:right}.uni em{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mut)}
+.f{margin-top:22px}.f:first-child{margin-top:0}.f p{font-size:15px;color:var(--mut);margin-top:4px}
+.f output{float:right;font:800 26px/1 Rokkitt,Georgia,serif;color:var(--link)}
+input[type=range]{width:100%;height:44px;accent-color:var(--terra);margin:0}
+.btn{margin-top:14px;color:var(--link)}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band"><div class="in">
+  <h2>A dieta</h2>
+  <div class="seg" id="modo"><button data-v="receita">Eu defino os percentuais</button><button data-v="sugestao">Quero uma sugestão</button></div>
+  <p class="sub" id="mtxt"></p>
+  <div class="duo">
+    <div>
+      <div class="rows num" id="rows"></div>
+      <div class="soma num" id="soma" hidden><div><span>Soma</span><b id="somav"></b></div><p id="somat" role="status"></p><button class="btn" id="fecha"></button><p id="somap"></p></div>
+      <p class="lab" style="margin-top:20px">Acrescentar alimento</p>
+      <div class="seg" id="add"></div>
+      <button class="btn" id="copiaS">Ajustar estes percentuais</button>
+    </div>
+    <div>
+      <div class="f" id="fpb"><label for="pb">Proteína da dieta <output id="pbo"></output></label><input type="range" id="pb" min="11" max="17" step="0.5"><p id="pbt"></p></div>
+      <div class="f" id="falg"><label for="alg">Farelo de algodão no lugar da soja <output id="algo"></output></label><input type="range" id="alg" min="0" max="100" step="5"><p>Mais algodão costuma baratear. Mais soja traz mais proteína por quilo.</p></div>
+      <div class="f"><label for="pct">Quanto o gado come, em matéria seca <output id="pcto"></output></label><input type="range" id="pct" min="1.4" max="2.8" step="0.05"><p id="pctt"></p></div>
+      <div class="f"><span class="lab">Há quantos dias está no cocho?</span><div class="seg" id="fase"></div><p id="faset"></p></div>
+      <div class="f"><span class="lab">Tipo de animal</span><div class="seg" id="cat"><button data-v="femea">Vaca ou novilha</button><button data-v="castrado">Boi castrado</button><button data-v="inteiro">Boi inteiro</button></div></div>
+    </div>
+  </div>
+</div></section>
+<section class="band avb" id="avb"><div class="in" id="avisos" aria-live="polite"></div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;margin-top:20px}th{font-size:15px;color:var(--mut);font-weight:600;vertical-align:bottom}
+th,td{padding:12px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{font-weight:600}td:last-child,th:last-child{padding-right:0}tfoot td{font:800 22px/1.1 Rokkitt,Georgia,serif;border-bottom:0;border-top:3px solid var(--ink)}
+td:not(:first-child){white-space:nowrap}
+td.k{font:800 24px/1 Rokkitt,Georgia,serif;color:var(--link)}
+.nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:30px 0 0}.nut dt{font-size:15px;color:var(--mut)}.nut dd{margin:0;font:800 30px/1.1 Rokkitt,Georgia,serif}
+@media(max-width:600px){.nut{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:12px 4px;font-size:15px}td.k{font-size:21px}tfoot td{font-size:18px}}
+</style>
+<section class="band soft"><div class="in">
+  <h2>O que pesar em cada trato</h2>
+  <div class="seg" id="tratos"><button data-v="1">1 trato</button><button data-v="2">2 tratos</button><button data-v="3">3 tratos</button><button data-v="4">4 tratos</button></div>
+  <table class="num"><thead><tr><th>Alimento</th><th>Por animal</th><th>Por trato</th><th>Lote no dia</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+  <dl class="nut num" id="nut"></dl>
+  <p class="sub" id="gtx"></p>
+</div></section>
+
+<style>
+.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr);gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pr .t{font-weight:600}.pr .c{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.rs{position:relative}.rs input{padding-left:40px}.rs em{position:absolute;left:12px;top:12px;font-style:normal;color:var(--mut)}
+.cost{background:var(--milho);color:#2a140b;border-radius:16px;padding:26px clamp(20px,3vw,34px);align-self:start}
+.cost dl{margin:0;display:grid;gap:18px}.cost dt{font-weight:600}.cost dd{margin:0;font:800 clamp(34px,5vw,46px)/1 Rokkitt,Georgia,serif}
+.cost dl div+div dd{font-size:30px}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.pr .t{grid-column:1/-1}}
+</style>
+<section class="band"><div class="in">
+  <h2>Quanto custa</h2>
+  <p class="sub">Os preços abaixo são exemplos. Troque pelo que o senhor paga hoje.</p>
+  <div class="duo"><div class="num" id="precos"></div><div class="cost num"><dl id="custo"></dl></div></div>
+</div></section>
+
+<style>
+.cf{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;margin-top:20px}
+#compra input{height:44px;max-width:120px;text-align:right;margin-left:auto;display:block}
+</style>
+<section class="band soft"><div class="in">
+  <h2>Lista de compras</h2>
+  <div class="cf"><div><label for="dias">Para quantos dias</label><input type="text" inputmode="numeric" id="dias"></div><div><label for="folga">Folga (%)</label><input type="text" inputmode="numeric" id="folga"></div></div>
+  <p class="sub">A folga cobre perda no galpão e o gado que vai comendo mais conforme engorda.</p>
+  <table class="num"><thead><tr><th>Alimento</th><th>Já tenho (kg)</th><th>Comprar</th></tr></thead><tbody id="compra"></tbody><tfoot id="comprat"></tfoot></table>
+  <button class="btn" id="copiar">Copiar resumo para o WhatsApp</button><p class="sub" id="cpok" role="status"></p>
+  <textarea id="cptx" hidden readonly rows="12" style="width:100%;font:inherit;margin-top:10px" aria-label="Resumo para copiar"></textarea>
+</div></section>
+
+<style>
+.cur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,64px);margin-top:26px}.cur h3{margin-bottom:6px}
+.cur b{color:var(--milho)}.terra{background:var(--terra);color:#fff}
+@media(max-width:760px){.cur{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band terra"><div class="in">
+  <h2>No curral</h2>
+  <div class="cur num">
+    <div><h3>Água</h3><p>Reserve de <b id="ag1"></b> por animal, perto de <b id="ag2"></b> por dia no lote.</p></div>
+    <div><h3>Espaço de cocho</h3><p>De 50 a 70 cm por cabeça. Para este lote, de <b id="ck"></b> de cocho.</p></div>
+    <div><h3>Horário</h3><p>No mínimo 2 tratos por dia, sempre na mesma hora, com no máximo 30 minutos de diferença. Passar de 3 tratos não aumenta o ganho.</p></div>
+    <div><h3>Troca de dieta</h3><p>Aumente a ração aos poucos, em 2 a 4 semanas. Se aparecer fezes moles, barriga estufada ou animal parado sem comer, segure a ração e chame o veterinário.</p></div>
+    <div><h3>Núcleo</h3><p>Vale a quantidade do rótulo. Se o núcleo já tem ureia, não ponha mais ureia por conta própria.</p></div>
+    <div><h3>Cavalo longe do cocho</h3><p>Muitos núcleos têm monensina, que pode matar cavalo, burro e mula mesmo em pouca quantidade.</p></div>
+  </div>
+</div></section>
+
+<style>
+details{border-bottom:1px solid var(--line)}summary{min-height:52px;padding:12px 0;font-weight:700;cursor:pointer}
+.comp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 0 16px}.comp b{grid-column:1/-1}.comp label{font-size:14px;font-weight:400}
+.comp input{height:44px;padding:0 8px}ul{margin:0 0 18px;padding-left:20px}li{margin:6px 0}a{color:var(--link)}
+.bar{position:fixed;inset:auto 0 0;background:#2a140b;color:#fff;display:flex;justify-content:center;gap:clamp(16px,6vw,56px);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:14px;transform:translateY(110%);transition:transform .2s}
+.bar.on{transform:none}.bar b{display:block;font:800 23px/1 Rokkitt,Georgia,serif;color:var(--milho);white-space:nowrap}
+footer{padding-bottom:110px!important}
+</style>
+<footer class="band"><div class="in">
+  <details><summary>Composição dos alimentos (para ajustar pelo laudo ou rótulo)</summary><p class="sub">MS é a parte seca do alimento. PB é proteína bruta, NDT é energia e FDN é fibra, as três em % da matéria seca. O farelo de algodão começa como o de 28%. Se o seu for o de 38%, use MS 89,9, PB 40,9, NDT 68,3 e FDN 34,9.</p><div id="comp"></div></details>
+  <details><summary>De onde saem as contas</summary><ul>
+    <li>Peso: 1 arroba equivale a 30 kg de peso vivo, com rendimento de carcaça de 50%.</li>
+    <li>Composição: <a href="https://www.embrapa.br/documents/1354377/1743402/Planejamento+Alimentar.pdf/ee39128b-bf31-4dc0-b469-bcf1c9c764c0?version=1.0">tabelas da Embrapa</a>. O núcleo entra só como mineral até o senhor preencher pelo rótulo.</li>
+    <li>Consumo sugerido: 2,0% do peso vivo em matéria seca sem volumoso e 2,3% com volumoso, dentro do que foi medido em <a href="https://repositorio.pucgoias.edu.br/jspui/bitstream/123456789/4385/1/TCC%20-%20RAUL%20DE%20SOUZA%20BENTO.pdf">confinamentos comerciais e ensaios</a> (1,6% a 2,4%).</li>
+    <li>Adaptação: degraus de 1%, 1,25%, 1,5% e 1,75% do peso vivo, do mesmo trabalho, esticados até 14 dias, que é o mínimo indicado pela <a href="https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1011236/1/NutricaoAnimalCAPITULO09.pdf">Embrapa Gado de Corte</a>. Tratos e espaço de cocho vêm do mesmo capítulo da Embrapa.</li>
+    <li>Proteína sugerida: exigência do <a href="https://periodicos.ufpb.br/index.php/rcpa/article/download/54683/31118/143682">BR-CORTE</a>, limitada entre 12% e 15%.</li>
+    <li>Ganho de peso: equações de energia do NRC, com mantença 10% menor para zebuíno e peso adulto 20% maior para o boi inteiro em relação ao castrado. É estimativa: a balança manda.</li>
+  </ul></details>
+  <p class="sub" style="margin-top:18px">Serve para planejar o trato. Antes de mudar a dieta, confirme com o zootecnista ou veterinário que atende a fazenda. O que o senhor digitar fica guardado neste aparelho.</p>
+  <button class="btn" id="zera">Voltar ao exemplo inicial</button>
+</div></footer>
+<div class="bar num" id="bar" aria-hidden="true"><span>Por animal<b id="b1"></b></span><span>Cada trato<b id="b2"></b></span><span>Custo do dia<b id="b3"></b></span></div>
+
+<script id="calc">
+// Contas puras, sem tela. Frações da mistura sempre em matéria natural.
+const FASES=[['1','1 a 3',1],['2','4 a 6',1.25],['3','7 a 9',1.5],['4','10 a 14',1.75],['5','15 ou mais',0]];
+const VOL=['silagem','cana'];
+const kgv=s=>s.un==='@'?s.peso*30:s.peso;
+function mix(fr,ing){const m={ms:0,pb:0,ndt:0,fdn:0};for(const k in fr){const i=ing[k],d=fr[k]*i.ms/100;m.ms+=d;m.pb+=d*i.pb;m.ndt+=d*i.ndt;m.fdn+=d*i.fdn}
+  if(m.ms)for(const c of['pb','ndt','fdn'])m[c]/=m.ms;return m}
+function sugere(s,ing,T){const fr={};let F=0,S=0;
+  for(const k of s.uso)if(!['milho','soja','algodao'].includes(k)){const f=Math.max(0,s.fixo[k]||0)/100;fr[k]=f;F+=f;S+=f*ing[k].ms/100*(ing[k].pb-T)}
+  if(F>.95)return{fr:null,erro:'F'};
+  const g=k=>ing[k].ms/100*(ing[k].pb-T),w=s.alg/100,a=g('milho'),b=(1-w)*g('soja')+w*g('algodao');
+  let p=-(S+(1-F)*a)/(b-a);p=Math.min(1-F,Math.max(0,isFinite(p)?p:0));
+  fr.milho=1-F-p;fr.soja=p*(1-w);fr.algodao=p*w;return{fr}}
+function receita(s){const fr={};let t=0;for(const k of s.uso)t+=Math.max(0,s.rec[k]||0);if(!t)return null;for(const k of s.uso)fr[k]=Math.max(0,s.rec[k]||0)/t;return fr}
+function ganho(pv,ms,ndt,cat){const em=ndt/100*4.409*.82,elm=1.37*em-.138*em**2+.0105*em**3-1.12,elg=1.42*em-.174*em**2+.0122*em**3-1.65;
+  const sbw=pv*.96,mant=.077*.9*sbw**.75,fim={inteiro:600,castrado:500,femea:430}[cat]*.96,eq=sbw*478/fim;
+  const re=(ms-mant/elm)*elg;return re>0&&elm>0&&elg>0?13.91*re**.9116*eq**-.6837:0}
+function pbNec(pv,ms,ndt,g){if(g<=0)return 13;const gv=.963*g**1.0151,er=.061*(pv*.9)**.75*gv**1.035,pm=3.6*pv**.75+Math.max(0,176.01*gv-6.239*er)/(pv<340?(84.665-.1179*pv*.9)/100:.474);
+  const pdr=.125*ndt/100*ms*1000,pndr=Math.max(0,(pm-.64*pdr)/.8);return(pdr+pndr)/(ms*10)}
+function calcula(s,ing){
+  const pv=kgv(s),temVol=s.uso.some(k=>VOL.includes(k)&&(s.modo==='receita'?s.rec[k]:s.fixo[k])>0);
+  const pctS=temVol?2.3:2,pct=s.pct||pctS;
+  const ndtB=temVol?76:81,msB=pv*pct/100,pbS=Math.min(15,Math.max(12,Math.round(2*pbNec(pv,msB,ndtB,ganho(pv,msB,ndtB,s.cat)))/2)),T=s.pb||pbS;
+  let fr,erro;if(s.modo==='receita'){fr=receita(s);if(!fr)erro='R'}else({fr,erro}=sugere(s,ing,T));
+  const out={pv,temVol,pctS,pct,pbS,T,erro};if(erro||!(pv>0)||!(s.n>0))return{...out,erro:erro||'N'};
+  const m=mix(fr,ing);let mn=pv*pct/100/m.ms;const fase=FASES.find(f=>f[0]===s.fase);
+  const vol=VOL.reduce((t,k)=>t+(fr[k]||0),0);
+  if(fase[2]){const lim=pv*fase[2]/100/Math.max(.05,1-vol);out.adapt=lim<mn;mn=Math.min(mn,lim)}
+  const ms=mn*m.ms,g=ganho(pv,ms,m.ndt,s.cat),itens=s.uso.map(k=>{const a=mn*fr[k],i=ing[k];return{k,fr:fr[k],a,l:a*s.n,t:a*s.n/s.tratos,c:a*i.preco/i.und}});
+  return{...out,m,mn,ms,g,vol,fase,itens,lote:mn*s.n,custo:itens.reduce((t,i)=>t+i.c,0)}}
+</script>
+<script type="module">
+{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const f=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const kg=v=>f(v,v<10?2:v<100?1:0)+' kg',rs=v=>'R$ '+f(v,2);
+const le=t=>{t=String(t).trim().replace(/\s/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):/^\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t;const v=parseFloat(t);return isFinite(v)&&v>=0?v:0};
+const mostra=v=>v?String(+v.toFixed(2)).replace('.',','):v===0?'0':'';
+const NOME={milho:'Milho',soja:'Farelo de soja',algodao:'Farelo de algodão',nucleo:'Núcleo',silagem:'Silagem de milho',cana:'Cana picada',casca:'Casca de soja',caroco:'Caroço de algodão',outro:'Outro alimento'};
+const COR={milho:'#f5be1e',soja:'#dba262',algodao:'#f5efe0',nucleo:'#a9bcc4',silagem:'#a3bd5c',cana:'#cddb8f',casca:'#c99a6b',caroco:'#e3d6c0',outro:'#cdb3d6'};
+const ing0=()=>({milho:{ms:87.6,pb:9.1,ndt:87.2,fdn:14,preco:62,und:60},soja:{ms:88.6,pb:48.8,ndt:81.5,fdn:14.6,preco:2000,und:1000},algodao:{ms:89.7,pb:32.2,ndt:69.8,fdn:36.7,preco:1500,und:1000},nucleo:{ms:95,pb:0,ndt:0,fdn:0,preco:120,und:25},
+ silagem:{ms:30.9,pb:7.3,ndt:64.3,fdn:55.4,preco:250,und:1000},cana:{ms:28.5,pb:2.7,ndt:62.7,fdn:57.7,preco:180,und:1000},casca:{ms:89.8,pb:11.6,ndt:68.8,fdn:68.4,preco:1100,und:1000},caroco:{ms:91,pb:22.6,ndt:81.9,fdn:46,preco:1600,und:1000},outro:{ms:88,pb:12,ndt:70,fdn:30,preco:1000,und:1000}});
+const novo=()=>({v:3,s:{n:20,peso:12,un:'@',cat:'femea',modo:'receita',fase:'5',tratos:3,pct:0,pb:0,alg:50,uso:['milho','soja','algodao','nucleo'],rec:{milho:70,soja:12.5,algodao:12.5,nucleo:5},fixo:{nucleo:5,silagem:30,cana:30,casca:10,caroco:8,outro:5}},ing:ing0(),est:{},dias:30,folga:10});
+const KEY='racao-cocho-v1';let S=novo(),R;
+const r1=v=>Math.round(v*10)/10,total=s=>r1(s.uso.reduce((t,k)=>t+(s.rec[k]||0),0));
+const emPct=(uso,q)=>{const t=uso.reduce((a,k)=>a+(q[k]||0),0),o={};if(!t)return{};let m=0;for(const k of uso)if(k!=='milho'){o[k]=r1((q[k]||0)/t*100);m+=o[k]}o.milho=r1(100-m);return o};
+const junta=d=>{const b=novo();if(!d||!d.s)return b;if(!d.v){const o=d.s,ex=o.n===50&&o.cat==='castrado';d={...d,v:2,s:ex?{...o,n:20,cat:'femea'}:o}}
+  if(d.v<3){const o=d.s,q=o.rec||{},ex=q.milho===800&&q.soja===85&&q.algodao===85&&q.nucleo===30;d={...d,v:3,s:{...o,modo:ex?'receita':o.modo,rec:ex?b.s.rec:emPct(o.uso||b.s.uso,q),fixo:{...o.fixo,nucleo:o.fixo?.nucleo===3?5:o.fixo?.nucleo??5}}}}
+  const ing=b.ing;for(const k in ing)Object.assign(ing[k],d.ing?.[k]);return{...b,...d,s:{...b.s,...d.s,rec:{...b.s.rec,...d.s.rec},fixo:{...b.s.fixo,...d.s.fixo}},ing}};
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const UND=[[1,'por kg'],[25,'saco de 25 kg'],[30,'saco de 30 kg'],[40,'saco de 40 kg'],[50,'saco de 50 kg'],[60,'saca de 60 kg'],[1000,'por tonelada']];
+const FIXO=k=>!['milho','soja','algodao'].includes(k);
+
+function campos(){ // redesenha o que tem campo de digitar: só quando muda a estrutura
+  const s=S.s,rec=s.modo==='receita';
+  $('n').value=mostra(s.n);$('peso').value=mostra(s.peso);$('dias').value=S.dias;$('folga').value=S.folga;
+  $('mtxt').textContent=rec?'Arraste ou digite o percentual de cada alimento na ração pronta. A soma precisa dar 100%.':'A conta usa milho para energia e os farelos para chegar na proteína. O senhor só define o núcleo e o que quiser acrescentar.';
+  $('rows').innerHTML=s.uso.map(k=>{const ed=rec||FIXO(k),v=rec?s.rec[k]||0:s.fixo[k]||0;
+    return`<div class="row"><i style="background:${COR[k]}"></i><label ${ed?`for="q-${k}"`:''}>${NOME[k]}${['milho','soja','algodao','nucleo'].includes(k)?'':`<button data-tira="${k}">Tirar</button>`}</label>${ed?`<div class="uni"><input type="text" inputmode="decimal" id="q-${k}" data-q="${k}" value="${mostra(v)}"><em>%</em></div>`:'<div></div>'}<span id="p-${k}"></span>${rec?`<input type="range" id="g-${k}" data-g="${k}" min="0" max="${k==='milho'?100:40}" step="0.5" value="${v}" aria-label="Percentual de ${NOME[k]}">`:''}</div>`}).join('');
+  $('add').innerHTML=Object.keys(NOME).filter(k=>!s.uso.includes(k)).map(k=>`<button data-add="${k}">${NOME[k]}</button>`).join('')||'<span class="sub">Todos já estão na dieta.</span>';
+  $('precos').innerHTML=s.uso.map(k=>`<div class="pr"><label class="t" for="v-${k}">${NOME[k]}</label><div class="rs"><em>R$</em><input type="text" inputmode="decimal" id="v-${k}" data-preco="${k}" value="${mostra(S.ing[k].preco)}"></div><select id="u-${k}" data-und="${k}" aria-label="Unidade de ${NOME[k]}">${UND.map(u=>`<option value="${u[0]}" ${u[0]==S.ing[k].und?'selected':''}>${u[1]}</option>`).join('')}</select><span class="c" id="c-${k}"></span></div>`).join('');
+  $('compra').innerHTML=s.uso.map(k=>`<tr><td>${NOME[k]}</td><td><input type="text" inputmode="decimal" id="e-${k}" data-est="${k}" aria-label="Estoque de ${NOME[k]} em kg" value="${mostra(S.est[k]||0)}"></td><td class="k" id="k-${k}"></td></tr>`).join('');
+  $('comp').innerHTML=s.uso.map(k=>`<div class="comp"><b>${NOME[k]}</b>${['ms','pb','ndt','fdn'].map(c=>`<label>${c.toUpperCase()} %<input type="text" inputmode="decimal" id="x-${k}-${c}" data-comp="${k}" data-c="${c}" value="${mostra(S.ing[k][c])}"></label>`).join('')}</div>`).join('');
+  for(const i of['fpb','falg','copiaS'])$(i).hidden=rec;$('soma').hidden=!rec;
+  $('fase').innerHTML=FASES.map(x=>`<button data-v="${x[0]}">${x[1]}</button>`).join('');
+  conta()}
+
+const compraTxt=(v,u)=>v<=0?'Nada':u===1?f(Math.ceil(v))+' kg':u===1000?f(v/1000,2)+' t':f(Math.ceil(v/u))+(u===60?' sacas':' sacos');
+function conta(){
+  const s=S.s;R=calcula(s,S.ing);const r=R,pv=r.pv;
+  $('pun').textContent=s.un==='@'?'arrobas':'kg vivo';$('un').textContent=s.un==='@'?'Prefiro digitar em kg':'Prefiro digitar em arrobas';
+  $('conv').textContent=s.un==='@'?`${f(s.peso,s.peso%1?1:0)} arrobas são cerca de ${f(pv)} kg de peso vivo.`:`${f(pv)} kg vivos são cerca de ${f(pv/30,1)} arrobas.`;
+  for(const[g,v]of[['modo',s.modo],['cat',s.cat],['fase',s.fase],['tratos',s.tratos]])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==v);
+  $('pct').value=r.pct;$('pcto').textContent=f(r.pct,2)+'%';$('pctt').textContent=`Do peso vivo. Sugestão para esta dieta: ${f(r.pctS,1)}%. Se amanhece ração no cocho, baixe. Se amanhece lambido, suba aos poucos.`;
+  $('pb').value=r.T;$('pbo').textContent=f(r.T,1)+'%';$('pbt').textContent=`Sugestão para este peso: ${f(r.pbS,1)}%.`;
+  $('alg').value=s.alg;$('algo').textContent=s.alg+'%';
+  $('ag1').textContent=`${f(pv*.1)} a ${f(pv*.12)} litros`;$('ag2').textContent=`${f(pv*.12*s.n)} litros`;$('ck').textContent=`${f(s.n*.5)} a ${f(s.n*.7)} metros`;
+  if(s.modo==='receita'){const t=total(s),dif=r1(100-t),ok=!dif,m=r1((s.rec.milho||0)+dif);$('soma').classList.toggle('fora',!ok);$('somav').textContent=f(t,t%1?1:0)+'%';
+    $('somat').textContent=ok?'':(dif>0?`Faltam ${f(dif,dif%1?1:0)}%.`:`Passou ${f(-dif,dif%1?1:0)}%.`)+' Enquanto não fecha, as quantidades são calculadas na proporção.';
+    $('fecha').hidden=ok||m<0||m>90;$('fecha').textContent=`Fechar em 100% com milho a ${f(Math.max(0,m),m%1?1:0)}%`;
+    $('somap').textContent=r.erro?'':`Proteína desta mistura: ${f(r.m.pb,1)}%. Sugestão para este animal: ${f(r.pbS,1)}%.`}
+  const av=[];
+  if(r.erro){av.push({R:'Coloque o percentual de pelo menos um alimento.',F:'Os alimentos com quantidade fixa já enchem a dieta. Baixe algum deles.',N:'Preencha o número de animais e o peso médio.'}[r.erro]);
+    for(const i of['r1','r2','r3','b1','b2','b3'])$(i).textContent='...';for(const i of['cam','tb','tf','nut','custo','comprat'])$(i).innerHTML='';for(const k of s.uso)for(const p of['p-','c-','k-'])$(p+k).textContent='';$('gtx').textContent=$('faset').textContent='';
+    avisos(av);salva();return}
+  const g=v=>`${kg(v).replace(' kg','')} <small>kg</small>`;
+  $('r1').innerHTML=g(r.mn);$('r2').innerHTML=g(r.lote);$('r3').innerHTML=g(r.lote/s.tratos);$('r3t').textContent=s.tratos>1?`Cada um dos ${s.tratos} tratos`:'No trato único';
+  const ord=[...r.itens].filter(i=>i.fr>0).sort((a,b)=>a.fr-b.fr),mx=Math.max(...ord.map(i=>i.fr));
+  $('cam').innerHTML=ord.map(i=>`<div style="background:${COR[i.k]};height:${Math.round(42+118*(i.fr/mx)**1.5)}px"><span>${NOME[i.k]}</span><b>${kg(i.a)}</b></div>`).join('');
+  $('tb').innerHTML=r.itens.map(i=>`<tr><td>${NOME[i.k]}</td><td>${kg(i.a)}</td><td class="k">${kg(i.t)}</td><td>${kg(i.l)}</td></tr>`).join('');
+  $('tf').innerHTML=`<tr><td>Total</td><td>${kg(r.mn)}</td><td>${kg(r.lote/s.tratos)}</td><td>${kg(r.lote)}</td></tr>`;
+  $('nut').innerHTML=[['Matéria seca por animal',kg(r.ms)],['Proteína',f(r.m.pb,1)+'%'],['Energia (NDT)',f(r.m.ndt,0)+'%'],['Fibra (FDN)',f(r.m.fdn,0)+'%']].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
+  $('gtx').textContent=r.adapt?'Na adaptação o ganho ainda é baixo, por isso não aparece estimativa aqui.':r.g>.2?`Com essa dieta, o ganho esperado fica entre ${f(r.g*.85,1)} e ${f(r.g*1.15,1)} kg por animal por dia. Raça, calor e sanidade mudam esse número.`:'Com essa quantidade o animal quase não ganha peso.';
+  $('faset').textContent=r.adapt?`Adaptação: limite de ${f(r.fase[2],r.fase[2]%.5?2:1)}% do peso vivo em ração. Complete com volumoso à vontade nesses dias.`:'Gado já adaptado: ração cheia.';
+  for(const i of r.itens){const n=S.ing[i.k],t=i.l*S.dias*(1+S.folga/100)-(S.est[i.k]||0);i.comp=t;i.ct=compraTxt(t,n.und);i.cv=t<=0?0:(n.und===1||n.und===1000?t/n.und:Math.ceil(t/n.und))*n.preco;
+    $('p-'+i.k).textContent=s.modo==='receita'?kg(i.a):f(i.fr*100,1)+'%';$('c-'+i.k).textContent=`${rs(n.preco/n.und)} por kg, ${rs(i.c)} por animal no dia`;$('k-'+i.k).textContent=i.ct}
+  $('comprat').innerHTML=`<tr><td colspan="2">Total da compra</td><td>R$ ${f(r.itens.reduce((t,i)=>t+i.cv,0))}</td></tr>`;
+  $('custo').innerHTML=[['Por animal, por dia',rs(r.custo)],['Lote, por dia',rs(r.custo*s.n)],['Lote, em 30 dias','R$ '+f(r.custo*s.n*30)],...(!r.adapt&&r.g>.2?[['Ração por kg de peso ganho','cerca de '+rs(r.custo/r.g)]]:[])].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
+  $('b1').textContent=kg(r.mn);$('b2').textContent=kg(r.lote/s.tratos);$('b3').textContent='R$ '+f(r.custo*s.n);
+  const de=k=>(r.itens.find(i=>i.k===k)||{fr:0}).fr;
+  if(r.vol<.1)av.push('<b>Dieta quase sem volumoso.</b> O risco é acidose, que derruba e pode matar o animal. Prefira milho grão inteiro em vez de moído fino, use núcleo próprio para alto grão, faça a adaptação e tenha acompanhamento técnico.');
+  if(r.m.pb<11.5)av.push('<b>Proteína baixa</b> ('+f(r.m.pb,1)+'%). O gado come e rende menos. Aumente um dos farelos.');
+  if(r.m.pb>16.5)av.push('<b>Proteína alta</b> ('+f(r.m.pb,1)+'%). É dinheiro indo embora na urina. Dá para trocar farelo por milho.');
+  if(de('algodao')>.2)av.push('<b>Muito farelo de algodão</b> ('+f(de('algodao')*100)+'% da mistura). Por causa do gossipol, confirme esse nível com o técnico.');
+  if(de('caroco')>.15)av.push('<b>Muito caroço de algodão.</b> O excesso de óleo atrapalha a digestão. Confirme com o técnico.');
+  if(de('nucleo')===0)av.push('<b>Sem núcleo na mistura.</b> Faltam cálcio, minerais e tamponante. Use a quantidade do rótulo.');
+  if(s.modo==='sugestao'&&Math.abs(r.m.pb-r.T)>.3)av.push('Com estes alimentos a proteína fica em '+f(r.m.pb,1)+'%, fora dos '+f(r.T,1)+'% pedidos.');
+  if(pv<150||pv>750)av.push('Peso de '+f(pv)+' kg vivos está fora do comum para engorda. Confira se digitou em arrobas ou em quilos.');
+  avisos(av);salva()}
+let avA='';function avisos(a){const h=a.map(x=>`<p>${x}</p>`).join('');if(h!==avA){$('avisos').innerHTML=h;avA=h}$('avb').hidden=!a.length}
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,s=S.s,v=le(t.value);
+  if(t.id==='n')s.n=Math.round(v);else if(t.id==='peso')s.peso=v;else if(t.id==='dias')S.dias=v;else if(t.id==='folga')S.folga=v;
+  else if(t.id==='pb'||t.id==='pct')s[t.id]=+t.value;else if(t.id==='alg')s.alg=+t.value;
+  else if(d.g){s.rec[d.g]=+t.value;$('q-'+d.g).value=mostra(+t.value)}
+  else if(d.q){(s.modo==='receita'?s.rec:s.fixo)[d.q]=Math.min(100,v);const g=$('g-'+d.q);if(g)g.value=v}else if(d.preco)S.ing[d.preco].preco=v;else if(d.und)S.ing[d.und].und=+t.value;
+  else if(d.est)S.est[d.est]=v;else if(d.comp)S.ing[d.comp][d.c]=Math.min(400,v);else return;conta()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S.s,p=b.parentNode.id;
+  if(d.st){const k=d.st,st=k==='n'?1:s.un==='@'?.5:10;s[k]=Math.max(k==='n'?1:st,+(s[k]+st*d.d).toFixed(2));$(k).value=mostra(s[k]);conta()}
+  else if(b.id==='un'){if(s.un==='@'){s.peso=Math.round(s.peso*30);s.un='kg'}else{s.peso=+(s.peso/30).toFixed(1);s.un='@'}$('peso').value=mostra(s.peso);conta()}
+  else if(p==='modo'){s.modo=d.v;campos()}
+  else if(p==='cat'||p==='fase'){s[p]=d.v;conta()}else if(p==='tratos'){s.tratos=+d.v;conta()}
+  else if(d.add){const k=d.add,x=Math.min(s.rec.milho||0,s.fixo[k]||5);s.uso.push(k);s.rec[k]=x;s.rec.milho=r1((s.rec.milho||0)-x);campos()} // entra no lugar do milho
+  else if(d.tira){const k=d.tira;s.uso=s.uso.filter(u=>u!==k);s.rec.milho=r1((s.rec.milho||0)+(s.rec[k]||0));s.rec[k]=0;campos()}
+  else if(b.id==='fecha'){s.rec.milho=r1((s.rec.milho||0)+100-total(s));$('q-milho').value=mostra(s.rec.milho);$('g-milho').value=s.rec.milho;conta()}
+  else if(b.id==='copiaS'){if(R.erro)return;const o={};for(const i of R.itens)o[i.k]=FIXO(i.k)?i.fr:Math.round(i.fr*200)/200;const q={};let m=0;for(const k in o)if(k!=='milho'){q[k]=r1(o[k]*100);m+=q[k]}q.milho=r1(100-m);s.rec=q;s.modo='receita';campos()}
+  else if(b.id==='zera'){if(b.dataset.ok){S=novo();delete b.dataset.ok;b.textContent='Voltar ao exemplo inicial';campos();scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Apaga o que foi digitado. Tocar de novo para confirmar'}}
+  else if(b.id==='copiar')copia()});
+function copia(){if(R.erro)return;const s=S.s,t=[`*Ração do dia*: ${s.n} animais de ${f(s.peso,s.peso%1?1:0)} ${s.un==='@'?'arrobas':'kg'}`,`${kg(R.mn)} por animal, ${kg(R.lote)} no lote`,'',`*Cada trato* (${s.tratos} por dia)`,...R.itens.map(i=>`${NOME[i.k]} (${f(i.fr*100,1)}%): ${kg(i.t)}`),`Total: ${kg(R.lote/s.tratos)}`,'',`*Custo*: ${rs(R.custo)} por animal por dia`,'',`*Compra para ${S.dias} dias*`,...R.itens.map(i=>`${NOME[i.k]}: ${i.ct}`)].join('\n');
+  const n=()=>{$('cptx').hidden=false;$('cptx').value=t;$('cptx').select();$('cpok').textContent='Segure o dedo no texto abaixo para copiar.'};
+  try{navigator.clipboard.writeText(t).then(()=>$('cpok').textContent='Copiado. Agora é só colar na conversa.',n)}catch{n()}}
+const vigia=new IntersectionObserver(x=>$('bar').classList.toggle('on',!x[0].isIntersecting));vigia.observe(document.querySelector('.big'));
+const comeca=d=>{let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}S=junta(d&&d.s?d:l);campos()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(comeca):comeca(hot?.data);
+}
+</script>
+</body>
+</html>
