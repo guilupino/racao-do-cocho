@@ -99,8 +99,7 @@ h1{font-size:clamp(38px,6vw,52px)}
 .row i{height:36px;border-radius:4px;border:1px solid #0003}.row span{white-space:nowrap;text-align:right;font-weight:700}
 .row label button{display:block;border:0;background:none;padding:4px 0;font-size:15px;color:var(--link);text-decoration:underline}
 .row input[type=range]{grid-column:1/-1;height:34px;margin-top:-4px}
-.soma{padding-top:14px}.soma div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.soma b{font:800 30px/1 Rokkitt,Georgia,serif}.soma p{font-size:16px;margin-top:6px}.soma .btn{margin:10px 0 4px}
-.soma.fora{background:var(--milho);color:#2a140b;border-radius:10px;padding:14px 16px;margin-top:12px}.soma.fora .btn{background:#fff;color:#2a140b;border-color:#2a140b}
+.soma{padding-top:14px}.soma div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.soma b{font:800 30px/1 Rokkitt,Georgia,serif}.soma p{font-size:16px;margin-top:6px}
 .uni{position:relative}.uni input{padding-right:42px;text-align:right}.uni em{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mut)}
 .f{margin-top:22px}.f:first-child{margin-top:0}.f p{font-size:15px;color:var(--mut);margin-top:4px}
 .f output{float:right;font:800 26px/1 Rokkitt,Georgia,serif;color:var(--link)}
@@ -116,7 +115,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--terra);margin:0}
   <div class="duo">
     <div>
       <div class="rows num" id="rows"></div>
-      <div class="soma num" id="soma" hidden><div><span>Soma</span><b id="somav"></b></div><p id="somat" role="status"></p><button class="btn" id="fecha"></button><p id="somap"></p></div>
+      <div class="soma num" id="soma" hidden><div><span>Soma</span><b>100%</b></div><p id="somap"></p></div>
       <p class="lab" style="margin-top:20px">Acrescentar alimento</p>
       <div class="seg" id="add"></div>
       <button class="btn" id="copiaS">Ajustar estes percentuais</button>
@@ -259,13 +258,15 @@ const NOME={milho:'Milho',soja:'Farelo de soja',algodao:'Farelo de algodão',nuc
 const COR={milho:'#f5be1e',soja:'#dba262',algodao:'#f5efe0',nucleo:'#a9bcc4',silagem:'#a3bd5c',cana:'#cddb8f',casca:'#c99a6b',caroco:'#e3d6c0',outro:'#cdb3d6'};
 const ing0=()=>({milho:{ms:87.6,pb:9.1,ndt:87.2,fdn:14,preco:62,und:60},soja:{ms:88.6,pb:48.8,ndt:81.5,fdn:14.6,preco:2000,und:1000},algodao:{ms:89.7,pb:32.2,ndt:69.8,fdn:36.7,preco:1500,und:1000},nucleo:{ms:95,pb:0,ndt:0,fdn:0,preco:120,und:25},
  silagem:{ms:30.9,pb:7.3,ndt:64.3,fdn:55.4,preco:250,und:1000},cana:{ms:28.5,pb:2.7,ndt:62.7,fdn:57.7,preco:180,und:1000},casca:{ms:89.8,pb:11.6,ndt:68.8,fdn:68.4,preco:1100,und:1000},caroco:{ms:91,pb:22.6,ndt:81.9,fdn:46,preco:1600,und:1000},outro:{ms:88,pb:12,ndt:70,fdn:30,preco:1000,und:1000}});
-const novo=()=>({v:3,s:{n:20,peso:12,un:'@',cat:'femea',modo:'receita',fase:'5',tratos:3,pct:0,pb:0,alg:50,uso:['milho','soja','algodao','nucleo'],rec:{milho:70,soja:12.5,algodao:12.5,nucleo:5},fixo:{nucleo:5,silagem:30,cana:30,casca:10,caroco:8,outro:5}},ing:ing0(),est:{},dias:30,folga:10});
+const novo=()=>({v:4,s:{n:20,peso:12,un:'@',cat:'femea',modo:'receita',fase:'5',tratos:2,pct:0,pb:0,alg:50,uso:['milho','soja','algodao','nucleo'],rec:{milho:70,soja:12.5,algodao:12.5,nucleo:5},fixo:{nucleo:5,silagem:30,cana:30,casca:10,caroco:8,outro:5}},ing:ing0(),est:{},dias:30,folga:10});
 const KEY='racao-cocho-v1';let S=novo(),R;
 const r1=v=>Math.round(v*10)/10,total=s=>r1(s.uso.reduce((t,k)=>t+(s.rec[k]||0),0));
 const emPct=(uso,q)=>{const t=uso.reduce((a,k)=>a+(q[k]||0),0),o={};if(!t)return{};let m=0;for(const k of uso)if(k!=='milho'){o[k]=r1((q[k]||0)/t*100);m+=o[k]}o.milho=r1(100-m);return o};
 const junta=d=>{const b=novo();if(!d||!d.s)return b;if(!d.v){const o=d.s,ex=o.n===50&&o.cat==='castrado';d={...d,v:2,s:ex?{...o,n:20,cat:'femea'}:o}}
   if(d.v<3){const o=d.s,q=o.rec||{},ex=q.milho===800&&q.soja===85&&q.algodao===85&&q.nucleo===30;d={...d,v:3,s:{...o,modo:ex?'receita':o.modo,rec:ex?b.s.rec:emPct(o.uso||b.s.uso,q),fixo:{...o.fixo,nucleo:o.fixo?.nucleo===3?5:o.fixo?.nucleo??5}}}}
-  const ing=b.ing;for(const k in ing)Object.assign(ing[k],d.ing?.[k]);return{...b,...d,s:{...b.s,...d.s,rec:{...b.s.rec,...d.s.rec},fixo:{...b.s.fixo,...d.s.fixo}},ing}};
+  const ing=b.ing;for(const k in ing)Object.assign(ing[k],d.ing?.[k]);if(d.v<4)d={...d,v:4,s:{...d.s,tratos:d.s.tratos===3?2:d.s.tratos}};
+  const u=d.s.uso||b.s.uso,q0={...b.s.rec,...d.s.rec},q1=total({uso:u,rec:q0})===100?q0:{...q0,...emPct(u,q0)};
+  return{...b,...d,s:{...b.s,...d.s,rec:q1,fixo:{...b.s.fixo,...d.s.fixo}},ing}};
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const UND=[[1,'por kg'],[25,'saco de 25 kg'],[30,'saco de 30 kg'],[40,'saco de 40 kg'],[50,'saco de 50 kg'],[60,'saca de 60 kg'],[1000,'por tonelada']];
 const FIXO=k=>!['milho','soja','algodao'].includes(k);
@@ -273,13 +274,14 @@ const FIXO=k=>!['milho','soja','algodao'].includes(k);
 function campos(){ // redesenha o que tem campo de digitar: só quando muda a estrutura
   const s=S.s,rec=s.modo==='receita';
   $('n').value=mostra(s.n);$('peso').value=mostra(s.peso);$('dias').value=S.dias;$('folga').value=S.folga;
-  $('mtxt').textContent=rec?'Arraste ou digite o percentual de cada alimento na ração pronta. A soma precisa dar 100%.':'A conta usa milho para energia e os farelos para chegar na proteína. O senhor só define o núcleo e o que quiser acrescentar.';
+  $('mtxt').textContent=rec?'Arraste ou digite o percentual de cada alimento. A soma fica sempre em 100%: se um alimento aumenta, o milho diminui na mesma medida. Se o senhor mexer no milho, os farelos se ajustam.':'A conta usa milho para energia e os farelos para chegar na proteína. O senhor só define o núcleo e o que quiser acrescentar.';
   $('rows').innerHTML=s.uso.map(k=>{const ed=rec||FIXO(k),v=rec?s.rec[k]||0:s.fixo[k]||0;
     return`<div class="row"><i style="background:${COR[k]}"></i><label ${ed?`for="q-${k}"`:''}>${NOME[k]}${['milho','soja','algodao','nucleo'].includes(k)?'':`<button data-tira="${k}">Tirar</button>`}</label>${ed?`<div class="uni"><input type="text" inputmode="decimal" id="q-${k}" data-q="${k}" value="${mostra(v)}"><em>%</em></div>`:'<div></div>'}<span id="p-${k}"></span>${rec?`<input type="range" id="g-${k}" data-g="${k}" min="0" max="${k==='milho'?100:40}" step="0.5" value="${v}" aria-label="Percentual de ${NOME[k]}">`:''}</div>`}).join('');
   $('add').innerHTML=Object.keys(NOME).filter(k=>!s.uso.includes(k)).map(k=>`<button data-add="${k}">${NOME[k]}</button>`).join('')||'<span class="sub">Todos já estão na dieta.</span>';
   $('precos').innerHTML=s.uso.map(k=>`<div class="pr"><label class="t" for="v-${k}">${NOME[k]}</label><div class="rs"><em>R$</em><input type="text" inputmode="decimal" id="v-${k}" data-preco="${k}" value="${mostra(S.ing[k].preco)}"></div><select id="u-${k}" data-und="${k}" aria-label="Unidade de ${NOME[k]}">${UND.map(u=>`<option value="${u[0]}" ${u[0]==S.ing[k].und?'selected':''}>${u[1]}</option>`).join('')}</select><span class="c" id="c-${k}"></span></div>`).join('');
   $('compra').innerHTML=s.uso.map(k=>`<tr><td>${NOME[k]}</td><td><input type="text" inputmode="decimal" id="e-${k}" data-est="${k}" aria-label="Estoque de ${NOME[k]} em kg" value="${mostra(S.est[k]||0)}"></td><td class="k" id="k-${k}"></td></tr>`).join('');
   $('comp').innerHTML=s.uso.map(k=>`<div class="comp"><b>${NOME[k]}</b>${['ms','pb','ndt','fdn'].map(c=>`<label>${c.toUpperCase()} %<input type="text" inputmode="decimal" id="x-${k}-${c}" data-comp="${k}" data-c="${c}" value="${mostra(S.ing[k][c])}"></label>`).join('')}</div>`).join('');
+  guardaParte();
   for(const i of['fpb','falg','copiaS'])$(i).hidden=rec;$('soma').hidden=!rec;
   $('fase').innerHTML=FASES.map(x=>`<button data-v="${x[0]}">${x[1]}</button>`).join('');
   conta()}
@@ -294,10 +296,7 @@ function conta(){
   $('pb').value=r.T;$('pbo').textContent=f(r.T,1)+'%';$('pbt').textContent=`Sugestão para este peso: ${f(r.pbS,1)}%.`;
   $('alg').value=s.alg;$('algo').textContent=s.alg+'%';
   $('ag1').textContent=`${f(pv*.1)} a ${f(pv*.12)} litros`;$('ag2').textContent=`${f(pv*.12*s.n)} litros`;$('ck').textContent=`${f(s.n*.5)} a ${f(s.n*.7)} metros`;
-  if(s.modo==='receita'){const t=total(s),dif=r1(100-t),ok=!dif,m=r1((s.rec.milho||0)+dif);$('soma').classList.toggle('fora',!ok);$('somav').textContent=f(t,t%1?1:0)+'%';
-    $('somat').textContent=ok?'':(dif>0?`Faltam ${f(dif,dif%1?1:0)}%.`:`Passou ${f(-dif,dif%1?1:0)}%.`)+' Enquanto não fecha, as quantidades são calculadas na proporção.';
-    $('fecha').hidden=ok||m<0||m>90;$('fecha').textContent=`Fechar em 100% com milho a ${f(Math.max(0,m),m%1?1:0)}%`;
-    $('somap').textContent=r.erro?'':`Proteína desta mistura: ${f(r.m.pb,1)}%. Sugestão para este animal: ${f(r.pbS,1)}%.`}
+  $('somap').textContent=r.erro?'':`Proteína desta mistura: ${f(r.m.pb,1)}%. Sugestão para este animal: ${f(r.pbS,1)}%.`;
   const av=[];
   if(r.erro){av.push({R:'Coloque o percentual de pelo menos um alimento.',F:'Os alimentos com quantidade fixa já enchem a dieta. Baixe algum deles.',N:'Preencha o número de animais e o peso médio.'}[r.erro]);
     for(const i of['r1','r2','r3','b1','b2','b3'])$(i).textContent='...';for(const i of['cam','tb','tf','nut','custo','comprat'])$(i).innerHTML='';for(const k of s.uso)for(const p of['p-','c-','k-'])$(p+k).textContent='';$('gtx').textContent=$('faset').textContent='';
@@ -328,11 +327,18 @@ function conta(){
   avisos(av);salva()}
 let avA='';function avisos(a){const h=a.map(x=>`<p>${x}</p>`).join('');if(h!==avA){$('avisos').innerHTML=h;avA=h}$('avb').hidden=!a.length}
 
+// A mistura soma sempre 100%: o milho cede ou recebe; se o proprio milho muda, cedem os farelos, na proporcao que ja tinham.
+let parteSoja=.5;const guardaParte=()=>{const q=S.s.rec,m=(q.soja||0)+(q.algodao||0);if(m>0)parteSoja=(q.soja||0)/m};
+function poe(k,v){const q=S.s.rec,resto=fora=>S.s.uso.reduce((t,u)=>fora.includes(u)?t:t+(q[u]||0),0);
+  const max=r1(100-resto(k==='milho'?['milho','soja','algodao']:[k,'milho']));v=r1(Math.max(0,Math.min(max,v)));q[k]=v;
+  if(k==='milho'){const m=r1(max-v);q.soja=r1(m*parteSoja);q.algodao=r1(m-q.soja)}else{q.milho=r1(max-v);if(k==='soja'||k==='algodao')guardaParte()}return v}
+document.addEventListener('change',e=>{const k=e.target.dataset.q;if(k&&S.s.modo==='receita')e.target.value=mostra(S.s.rec[k])});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset,s=S.s,v=le(t.value);
   if(t.id==='n')s.n=Math.round(v);else if(t.id==='peso')s.peso=v;else if(t.id==='dias')S.dias=v;else if(t.id==='folga')S.folga=v;
   else if(t.id==='pb'||t.id==='pct')s[t.id]=+t.value;else if(t.id==='alg')s.alg=+t.value;
-  else if(d.g){s.rec[d.g]=+t.value;$('q-'+d.g).value=mostra(+t.value)}
-  else if(d.q){(s.modo==='receita'?s.rec:s.fixo)[d.q]=Math.min(100,v);const g=$('g-'+d.q);if(g)g.value=v}else if(d.preco)S.ing[d.preco].preco=v;else if(d.und)S.ing[d.und].und=+t.value;
+  else if(d.g||d.q&&s.modo==='receita'){const k=d.g||d.q,w=d.g?+t.value:v,x=poe(k,w);
+    for(const u of s.uso){$('g-'+u).value=s.rec[u];const c=$('q-'+u);if(c!==t||x!==w)c.value=mostra(s.rec[u])}}
+  else if(d.q)s.fixo[d.q]=Math.min(100,v);else if(d.preco)S.ing[d.preco].preco=v;else if(d.und)S.ing[d.und].und=+t.value;
   else if(d.est)S.est[d.est]=v;else if(d.comp)S.ing[d.comp][d.c]=Math.min(400,v);else return;conta()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S.s,p=b.parentNode.id;
   if(d.st){const k=d.st,st=k==='n'?1:s.un==='@'?.5:10;s[k]=Math.max(k==='n'?1:st,+(s[k]+st*d.d).toFixed(2));$(k).value=mostra(s[k]);conta()}
@@ -341,7 +347,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(p==='cat'||p==='fase'){s[p]=d.v;conta()}else if(p==='tratos'){s.tratos=+d.v;conta()}
   else if(d.add){const k=d.add,x=Math.min(s.rec.milho||0,s.fixo[k]||5);s.uso.push(k);s.rec[k]=x;s.rec.milho=r1((s.rec.milho||0)-x);campos()} // entra no lugar do milho
   else if(d.tira){const k=d.tira;s.uso=s.uso.filter(u=>u!==k);s.rec.milho=r1((s.rec.milho||0)+(s.rec[k]||0));s.rec[k]=0;campos()}
-  else if(b.id==='fecha'){s.rec.milho=r1((s.rec.milho||0)+100-total(s));$('q-milho').value=mostra(s.rec.milho);$('g-milho').value=s.rec.milho;conta()}
   else if(b.id==='copiaS'){if(R.erro)return;const o={};for(const i of R.itens)o[i.k]=FIXO(i.k)?i.fr:Math.round(i.fr*200)/200;const q={};let m=0;for(const k in o)if(k!=='milho'){q[k]=r1(o[k]*100);m+=q[k]}q.milho=r1(100-m);s.rec=q;s.modo='receita';campos()}
   else if(b.id==='zera'){if(b.dataset.ok){S=novo();delete b.dataset.ok;b.textContent='Voltar ao exemplo inicial';campos();scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Apaga o que foi digitado. Tocar de novo para confirmar'}}
   else if(b.id==='copiar')copia()});

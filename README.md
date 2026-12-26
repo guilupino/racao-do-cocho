@@ -11,8 +11,8 @@ Publicado em <https://guilupino.github.io/racao-do-cocho/> (GitHub Pages).
 
 - **Quantidade no cocho.** Informe o número de animais e o peso médio (em arrobas ou kg) e
   veja os quilos de cada alimento por animal, por trato e para o lote.
-- **Receita em percentual.** Defina o percentual de cada alimento, com a soma conferida em
-  100%, ou peça uma sugestão calculada pela proteína desejada.
+- **Receita em percentual.** Defina o percentual de cada alimento, com a soma sempre em 100%
+  (o milho se ajusta sozinho), ou peça uma sugestão calculada pela proteína desejada.
 - **Alimentos.** Milho, farelo de soja, farelo de algodão e núcleo, com opção de incluir
   silagem de milho, cana, casca de soja, caroço de algodão ou outro.
 - **Custo e compras.** Custo por animal e por lote, e a lista de compras do período.
